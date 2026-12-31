@@ -11,7 +11,41 @@
 
 <body>
 
-<div class="app">
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">The <span>Diary.</span></div>
+
+    <p class="login-year">2028 EDITION</p>
+
+    <h1>Some pages are meant to be private.</h1>
+
+    <p class="login-description">
+      A little archive of days, thoughts and memories.
+    </p>
+
+    <form id="loginForm">
+      <label for="diaryPassword">Shared password</label>
+
+      <input
+        type="password"
+        id="diaryPassword"
+        placeholder="Enter the diary password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" class="primary-button">
+        Enter the Diary →
+      </button>
+
+      <p id="loginError" class="login-error" role="alert"></p>
+    </form>
+
+    <p class="login-footer">A year, preserved in words.</p>
+  </div>
+</div>
+
+<div class="app" id="diaryApp" hidden>
 
   <aside class="sidebar">
     <div class="brand">The <span>Diary.</span></div>
