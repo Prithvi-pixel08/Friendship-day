@@ -323,7 +323,8 @@ loginForm.addEventListener("submit", async (event) => {
     const response = await fetch(`${API_URL}/login`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY
       },
       body: JSON.stringify({
         password: passwordInput.value
