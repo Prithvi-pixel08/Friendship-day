@@ -177,6 +177,7 @@
 
 </div>
   
+
 <script>
 const months = [
   "January", "February", "March", "April",
@@ -184,9 +185,28 @@ const months = [
   "September", "October", "November", "December"
 ];
 
+// SUPABASE CONFIGURATION
+
+const API_URL =
+  "https://iwlkbxfmxaabkwasuoad.supabase.co/functions/v1/diary-api";
+
+// Keep the exact publishable key from your old script.
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_cO26UIXD-GosWZoF3mHYjQ_LEYsf1a9";
+
+// CALENDAR STATE
+
 let currentMonth = 0;
 let selectedDay = 1;
 let selectedMonth = 0;
+
+let activeDateKey = null;
+let dirty = false;
+let saveTimer = null;
+let saveInProgress = null;
+let loadSequence = 0;
+
+// ELEMENTS
 
 const calendarGrid = document.getElementById("calendarGrid");
 const monthTitle = document.getElementById("monthTitle");
@@ -194,8 +214,92 @@ const journalDate = document.getElementById("journalDate");
 const journalTitle = document.getElementById("journalTitle");
 const journalDescription = document.getElementById("journalDescription");
 const journalPanel = document.getElementById("journalPanel");
+
 const myEntry = document.getElementById("myEntry");
 const herResponse = document.getElementById("herResponse");
+
+const saveStatus = document.getElementById("saveStatus");
+const saveButton = document.getElementById("saveEntryButton");
+
+const loginForm = document.getElementById("loginForm");
+const loginScreen = document.getElementById("loginScreen");
+const diaryApp = document.getElementById("diaryApp");
+const passwordInput = document.getElementById("diaryPassword");
+const loginError = document.getElementById("loginError");
+
+// DATE HELPERS
+
+function getDateKey(month, day) {
+  const mm = String(month + 1).padStart(2, "0");
+  const dd = String(day).padStart(2, "0");
+
+  return `2028-${mm}-${dd}`;
+}
+
+function getSelectedDateKey() {
+  return getDateKey(selectedMonth, selectedDay);
+}
+
+// SESSION HELPERS
+
+function getToken() {
+  return sessionStorage.getItem("diaryToken");
+}
+
+function expireSession() {
+  sessionStorage.removeItem("diaryToken");
+
+  loginScreen.hidden = false;
+  diaryApp.hidden = true;
+
+  loginError.textContent =
+    "Your session expired. Please log in again.";
+}
+
+// API REQUEST
+
+async function apiRequest(path, options = {}) {
+  const headers = {
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    ...options.headers
+  };
+
+  const token = getToken();
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  if (options.body) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers
+  });
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (response.status === 401) {
+    expireSession();
+    throw new Error("Session expired. Please log in again.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong.");
+  }
+
+  return data;
+}
+
+// CALENDAR
 
 function renderCalendar() {
   monthTitle.textContent = `${months[currentMonth]} 2028`;
@@ -221,30 +325,31 @@ function renderCalendar() {
 
   for (let day = 1; day <= totalDays; day++) {
     const button = document.createElement("button");
+
     button.className = "calendar-day";
     button.textContent = day;
 
-    const isBirthday = currentMonth === 1 && day === 8;
-
-    if (isBirthday) {
+    if (currentMonth === 1 && day === 8) {
       button.classList.add("reserved");
       button.title = "Your special page";
     }
 
-    if (currentMonth === selectedMonth && day === selectedDay) {
+    if (
+      currentMonth === selectedMonth &&
+      day === selectedDay
+    ) {
       button.classList.add("selected");
     }
 
     button.addEventListener("click", () => {
-      selectedDay = day;
-      selectedMonth = currentMonth;
-      renderCalendar();
-      renderJournal();
+      selectDate(day, currentMonth);
     });
 
     calendarGrid.appendChild(button);
   }
 }
+
+// JOURNAL DISPLAY
 
 function renderJournal() {
   const date = new Date(2028, selectedMonth, selectedDay);
@@ -255,66 +360,223 @@ function renderJournal() {
     year: "numeric"
   }).toUpperCase();
 
-  const isBirthday = selectedMonth === 1 && selectedDay === 8;
+  const isBirthday =
+    selectedMonth === 1 && selectedDay === 8;
 
   if (isBirthday) {
     journalTitle.textContent = "A page of your own.";
+
     journalDescription.textContent =
       "February 8 · This page is reserved entirely for you.";
 
     journalPanel.classList.add("birthday-page");
-    myEntry.placeholder = "This page is yours. Write whatever you want...";
+
+    myEntry.placeholder =
+      "This page is yours. Write whatever you want...";
+
     herResponse.placeholder = "Your thoughts...";
   } else {
     journalTitle.textContent = "Dear diary.";
+
     journalDescription.textContent =
       "A little piece of this day, preserved.";
 
     journalPanel.classList.remove("birthday-page");
+
     myEntry.placeholder = "Start writing here...";
     herResponse.placeholder = "Your thoughts belong here...";
   }
+}
+
+// LOAD ENTRY FROM SUPABASE
+
+async function loadCurrentEntry() {
+  const date = getSelectedDateKey();
+  activeDateKey = date;
+
+  const requestNumber = ++loadSequence;
+
+  myEntry.disabled = true;
+  herResponse.disabled = true;
 
   myEntry.value = "";
   herResponse.value = "";
+
+  saveStatus.textContent = "Loading entry...";
+
+  try {
+    const data = await apiRequest(
+      `/entries?date=${encodeURIComponent(date)}`,
+      { method: "GET" }
+    );
+
+    if (requestNumber !== loadSequence) return;
+
+    const entry = data.entry;
+
+    myEntry.value = entry?.my_entry ?? "";
+    herResponse.value = entry?.her_response ?? "";
+
+    dirty = false;
+
+    saveStatus.textContent = entry
+      ? "Entry loaded"
+      : "No saved entry yet";
+
+  } catch (error) {
+    if (requestNumber === loadSequence) {
+      saveStatus.textContent = error.message;
+    }
+  } finally {
+    if (requestNumber === loadSequence) {
+      myEntry.disabled = false;
+      herResponse.disabled = false;
+    }
+  }
 }
 
-function changeMonth(direction) {
-  currentMonth = (currentMonth + direction + 12) % 12;
-  selectedDay = 1;
-  selectedMonth = currentMonth;
+// SAVE ENTRY TO SUPABASE
+
+async function saveCurrentEntry() {
+  clearTimeout(saveTimer);
+
+  if (!getToken() || !activeDateKey) return;
+
+  if (saveInProgress) {
+    await saveInProgress;
+
+    if (dirty) {
+      return saveCurrentEntry();
+    }
+
+    return;
+  }
+
+  if (!dirty) return;
+
+  const date = activeDateKey;
+
+  const snapshot = {
+    entry_date: date,
+    my_entry: myEntry.value,
+    her_response: herResponse.value
+  };
+
+  dirty = false;
+
+  saveStatus.textContent = "Saving...";
+
+  saveInProgress = apiRequest("/entries", {
+    method: "POST",
+    body: JSON.stringify(snapshot)
+  });
+
+  try {
+    await saveInProgress;
+
+    if (activeDateKey === date) {
+      saveStatus.textContent =
+        myEntry.value === snapshot.my_entry &&
+        herResponse.value === snapshot.her_response
+          ? "Saved successfully"
+          : "Saving latest changes...";
+    }
+
+  } catch (error) {
+    dirty = true;
+
+    if (activeDateKey === date) {
+      saveStatus.textContent = `Save failed: ${error.message}`;
+    }
+
+    throw error;
+
+  } finally {
+    saveInProgress = null;
+  }
+
+  // If the user typed during the previous save,
+  // save the newer version too.
+
+  if (dirty && activeDateKey === date) {
+    return saveCurrentEntry();
+  }
+}
+
+// AUTOSAVE
+
+function scheduleAutosave() {
+  clearTimeout(saveTimer);
+
+  dirty = true;
+  saveStatus.textContent = "Unsaved changes";
+
+  saveTimer = setTimeout(() => {
+    saveCurrentEntry().catch(() => {});
+  }, 1200);
+}
+
+myEntry.addEventListener("input", scheduleAutosave);
+herResponse.addEventListener("input", scheduleAutosave);
+
+// MANUAL SAVE BUTTON
+
+saveButton.addEventListener("click", async () => {
+  saveStatus.textContent = "Saving...";
+
+  try {
+    await saveCurrentEntry();
+  } catch {
+    // The error is already displayed in saveStatus.
+  }
+});
+
+// DATE SELECTION
+
+async function selectDate(day, month) {
+  try {
+    // Save the current date before leaving it.
+    await saveCurrentEntry();
+  } catch {
+    // Don't switch dates if saving failed.
+    return;
+  }
+
+  selectedDay = day;
+  selectedMonth = month;
+  currentMonth = month;
 
   renderCalendar();
   renderJournal();
+
+  await loadCurrentEntry();
 }
 
-document.getElementById("prevMonth").addEventListener("click", () => {
-  changeMonth(-1);
-});
+// MONTH NAVIGATION
 
-document.getElementById("nextMonth").addEventListener("click", () => {
-  changeMonth(1);
-});
+async function changeMonth(direction) {
+  const nextMonth = (currentMonth + direction + 12) % 12;
 
-renderCalendar();
-renderJournal();
+  await selectDate(1, nextMonth);
+}
 
-// SUPABASE LOGIN
+document.getElementById("prevMonth").addEventListener(
+  "click",
+  () => changeMonth(-1)
+);
 
-const API_URL =
-  "https://iwlkbxfmxaabkwasuoad.supabase.co/functions/v1/diary-api";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cO26UIXD-GosWZoF3mHYjQ_LEYsf1a9";
+document.getElementById("nextMonth").addEventListener(
+  "click",
+  () => changeMonth(1)
+);
 
-const loginForm = document.getElementById("loginForm");
-const loginScreen = document.getElementById("loginScreen");
-const diaryApp = document.getElementById("diaryApp");
-const passwordInput = document.getElementById("diaryPassword");
-const loginError = document.getElementById("loginError");
+// LOGIN
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const button = loginForm.querySelector("button");
+
   button.disabled = true;
   button.textContent = "Checking...";
   loginError.textContent = "";
@@ -337,11 +599,21 @@ loginForm.addEventListener("submit", async (event) => {
       throw new Error(data.error || "Login failed.");
     }
 
+    if (!data.token) {
+      throw new Error("The server did not return a session token.");
+    }
+
     sessionStorage.setItem("diaryToken", data.token);
 
     loginScreen.hidden = true;
     diaryApp.hidden = false;
+
     passwordInput.value = "";
+
+    renderCalendar();
+    renderJournal();
+
+    await loadCurrentEntry();
 
   } catch (error) {
     loginError.textContent =
@@ -354,8 +626,15 @@ loginForm.addEventListener("submit", async (event) => {
     button.textContent = "Enter the Diary →";
   }
 });
+
+// INITIAL DISPLAY
+
+renderCalendar();
+renderJournal();
 </script>
+
 
 </body>
 </html>
+
 
