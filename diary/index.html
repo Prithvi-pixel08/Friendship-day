@@ -142,9 +142,8 @@
   </main>
 
 </div>
-
+  
 <script>
-
 const months = [
   "January", "February", "March", "April",
   "May", "June", "July", "August",
@@ -153,6 +152,7 @@ const months = [
 
 let currentMonth = 0;
 let selectedDay = 1;
+let selectedMonth = 0;
 
 const calendarGrid = document.getElementById("calendarGrid");
 const monthTitle = document.getElementById("monthTitle");
@@ -164,7 +164,6 @@ const myEntry = document.getElementById("myEntry");
 const herResponse = document.getElementById("herResponse");
 
 function renderCalendar() {
-
   monthTitle.textContent = `${months[currentMonth]} 2028`;
 
   calendarGrid.innerHTML = `
@@ -187,7 +186,6 @@ function renderCalendar() {
   }
 
   for (let day = 1; day <= totalDays; day++) {
-
     const button = document.createElement("button");
     button.className = "calendar-day";
     button.textContent = day;
@@ -196,111 +194,78 @@ function renderCalendar() {
 
     if (isBirthday) {
       button.classList.add("reserved");
-      button.title = "Reserved page";
+      button.title = "Your special page";
     }
 
-    if (currentMonth === currentMonth && day === selectedDay) {
-      if (selectedDay && window.selectedMonth === currentMonth) {
-        button.classList.add("selected");
-      }
+    if (currentMonth === selectedMonth && day === selectedDay) {
+      button.classList.add("selected");
     }
 
     button.addEventListener("click", () => {
       selectedDay = day;
-      window.selectedMonth = currentMonth;
+      selectedMonth = currentMonth;
       renderCalendar();
       renderJournal();
     });
 
     calendarGrid.appendChild(button);
   }
-
 }
 
-window.selectedMonth = 0;
-
 function renderJournal() {
+  const date = new Date(2028, selectedMonth, selectedDay);
 
-  const date = new Date(2028, currentMonth, selectedDay);
-
-  const formatted = date.toLocaleDateString("en-US", {
+  journalDate.textContent = date.toLocaleDateString("en-US", {
     month: "long",
     day: "2-digit",
     year: "numeric"
-  });
+  }).toUpperCase();
 
-  journalDate.textContent = formatted.toUpperCase();
-
-  const isBirthday = currentMonth === 1 && selectedDay === 8;
+  const isBirthday = selectedMonth === 1 && selectedDay === 8;
 
   if (isBirthday) {
-
     journalTitle.textContent = "A page of your own.";
     journalDescription.textContent =
       "February 8 · This page is reserved entirely for you.";
 
     journalPanel.classList.add("birthday-page");
-
-    myEntry.placeholder =
-      "This page is yours. Write whatever you want...";
-
-    herResponse.placeholder =
-      "Your thoughts...";
-
+    myEntry.placeholder = "This page is yours. Write whatever you want...";
+    herResponse.placeholder = "Your thoughts...";
   } else {
-
     journalTitle.textContent = "Dear diary.";
     journalDescription.textContent =
       "A little piece of this day, preserved.";
 
     journalPanel.classList.remove("birthday-page");
-
     myEntry.placeholder = "Start writing here...";
     herResponse.placeholder = "Your thoughts belong here...";
-
   }
 
   myEntry.value = "";
   herResponse.value = "";
+}
 
+function changeMonth(direction) {
+  currentMonth = (currentMonth + direction + 12) % 12;
+  selectedDay = 1;
+  selectedMonth = currentMonth;
+
+  renderCalendar();
+  renderJournal();
 }
 
 document.getElementById("prevMonth").addEventListener("click", () => {
-
-  if (currentMonth > 0) {
-    currentMonth--;
-  } else {
-    currentMonth = 11;
-  }
-
-  selectedDay = 1;
-  window.selectedMonth = currentMonth;
-
-  renderCalendar();
-  renderJournal();
-
+  changeMonth(-1);
 });
 
 document.getElementById("nextMonth").addEventListener("click", () => {
-
-  if (currentMonth < 11) {
-    currentMonth++;
-  } else {
-    currentMonth = 0;
-  }
-
-  selectedDay = 1;
-  window.selectedMonth = currentMonth;
-
-  renderCalendar();
-  renderJournal();
-
+  changeMonth(1);
 });
 
 renderCalendar();
 renderJournal();
-
 </script>
 
 </body>
 </html>
+
