@@ -298,6 +298,60 @@ document.getElementById("nextMonth").addEventListener("click", () => {
 
 renderCalendar();
 renderJournal();
+
+// SUPABASE LOGIN
+
+const API_URL =
+  "https://iwlkbxfmxaabkwasuoad.supabase.co/functions/v1/diary-api";
+
+const loginForm = document.getElementById("loginForm");
+const loginScreen = document.getElementById("loginScreen");
+const diaryApp = document.getElementById("diaryApp");
+const passwordInput = document.getElementById("diaryPassword");
+const loginError = document.getElementById("loginError");
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = loginForm.querySelector("button");
+  button.disabled = true;
+  button.textContent = "Checking...";
+  loginError.textContent = "";
+
+  try {
+    const response = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        password: passwordInput.value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Login failed.");
+    }
+
+    sessionStorage.setItem("diaryToken", data.token);
+
+    loginScreen.hidden = true;
+    diaryApp.hidden = false;
+    passwordInput.value = "";
+
+  } catch (error) {
+    loginError.textContent =
+      error.message === "Failed to fetch"
+        ? "Unable to connect. Please try again."
+        : error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enter the Diary →";
+  }
+});
 </script>
 
 </body>
