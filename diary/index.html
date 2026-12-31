@@ -1,1 +1,306 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <title>2028 — The Diary</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">The <span>Diary.</span></div>
+
+    <div class="sidebar-label">Workspace</div>
+
+    <a href="#" class="nav-link active">▦ &nbsp; Calendar</a>
+    <a href="#" class="nav-link">▤ &nbsp; My Entries</a>
+
+    <div class="sidebar-footer">
+      A year, preserved in words.<br>
+      <span style="color:var(--gold)">2028 Edition</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h1 class="page-heading">Your little archive.</h1>
+        <p class="page-subtitle">
+          Every day has a page. Every page has a story.
+        </p>
+      </div>
+
+      <div class="year-label">2028</div>
+    </header>
+
+    <section class="dashboard">
+
+      <!-- CALENDAR -->
+
+      <div class="panel">
+
+        <div class="panel-heading">
+          <h2 class="panel-title">Calendar</h2>
+          <span class="panel-caption">Leap year · 366 days</span>
+        </div>
+
+        <div class="calendar-header">
+
+          <button class="secondary-button" id="prevMonth">
+            ←
+          </button>
+
+          <h3 class="month-title" id="monthTitle">
+            January 2028
+          </h3>
+
+          <button class="secondary-button" id="nextMonth">
+            →
+          </button>
+
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid">
+
+          <div class="weekday">Sun</div>
+          <div class="weekday">Mon</div>
+          <div class="weekday">Tue</div>
+          <div class="weekday">Wed</div>
+          <div class="weekday">Thu</div>
+          <div class="weekday">Fri</div>
+          <div class="weekday">Sat</div>
+
+        </div>
+
+        <p class="panel-caption" style="margin-top:20px">
+          Select a date to open its journal page.
+        </p>
+
+      </div>
+
+      <!-- JOURNAL -->
+
+      <div class="panel" id="journalPanel">
+
+        <div class="journal-date" id="journalDate">
+          JANUARY 01, 2028
+        </div>
+
+        <h2 class="journal-title" id="journalTitle">
+          A new beginning.
+        </h2>
+
+        <p class="journal-description" id="journalDescription">
+          What happened today? Put it into words.
+        </p>
+
+        <textarea
+          class="journal-editor"
+          id="myEntry"
+          placeholder="Start writing here..."
+        ></textarea>
+
+        <div class="response-section">
+
+          <h3 class="response-heading">
+            A space for your thoughts.
+          </h3>
+
+          <p class="response-note">
+            A separate place for the other person's response.
+          </p>
+
+          <textarea
+            class="journal-editor response-editor"
+            id="herResponse"
+            placeholder="Your thoughts belong here..."
+          ></textarea>
+
+        </div>
+
+        <div class="action-row">
+          <span class="save-status" id="saveStatus">
+            Storage setup pending
+          </span>
+
+          <button class="secondary-button" disabled>
+            Save — coming soon
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+
+const months = [
+  "January", "February", "March", "April",
+  "May", "June", "July", "August",
+  "September", "October", "November", "December"
+];
+
+let currentMonth = 0;
+let selectedDay = 1;
+
+const calendarGrid = document.getElementById("calendarGrid");
+const monthTitle = document.getElementById("monthTitle");
+const journalDate = document.getElementById("journalDate");
+const journalTitle = document.getElementById("journalTitle");
+const journalDescription = document.getElementById("journalDescription");
+const journalPanel = document.getElementById("journalPanel");
+const myEntry = document.getElementById("myEntry");
+const herResponse = document.getElementById("herResponse");
+
+function renderCalendar() {
+
+  monthTitle.textContent = `${months[currentMonth]} 2028`;
+
+  calendarGrid.innerHTML = `
+    <div class="weekday">Sun</div>
+    <div class="weekday">Mon</div>
+    <div class="weekday">Tue</div>
+    <div class="weekday">Wed</div>
+    <div class="weekday">Thu</div>
+    <div class="weekday">Fri</div>
+    <div class="weekday">Sat</div>
+  `;
+
+  const firstDay = new Date(2028, currentMonth, 1).getDay();
+  const totalDays = new Date(2028, currentMonth + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    empty.className = "calendar-day empty";
+    calendarGrid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+
+    const button = document.createElement("button");
+    button.className = "calendar-day";
+    button.textContent = day;
+
+    const isBirthday = currentMonth === 1 && day === 8;
+
+    if (isBirthday) {
+      button.classList.add("reserved");
+      button.title = "Reserved page";
+    }
+
+    if (currentMonth === currentMonth && day === selectedDay) {
+      if (selectedDay && window.selectedMonth === currentMonth) {
+        button.classList.add("selected");
+      }
+    }
+
+    button.addEventListener("click", () => {
+      selectedDay = day;
+      window.selectedMonth = currentMonth;
+      renderCalendar();
+      renderJournal();
+    });
+
+    calendarGrid.appendChild(button);
+  }
+
+}
+
+window.selectedMonth = 0;
+
+function renderJournal() {
+
+  const date = new Date(2028, currentMonth, selectedDay);
+
+  const formatted = date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "2-digit",
+    year: "numeric"
+  });
+
+  journalDate.textContent = formatted.toUpperCase();
+
+  const isBirthday = currentMonth === 1 && selectedDay === 8;
+
+  if (isBirthday) {
+
+    journalTitle.textContent = "A page of your own.";
+    journalDescription.textContent =
+      "February 8 · This page is reserved entirely for you.";
+
+    journalPanel.classList.add("birthday-page");
+
+    myEntry.placeholder =
+      "This page is yours. Write whatever you want...";
+
+    herResponse.placeholder =
+      "Your thoughts...";
+
+  } else {
+
+    journalTitle.textContent = "Dear diary.";
+    journalDescription.textContent =
+      "A little piece of this day, preserved.";
+
+    journalPanel.classList.remove("birthday-page");
+
+    myEntry.placeholder = "Start writing here...";
+    herResponse.placeholder = "Your thoughts belong here...";
+
+  }
+
+  myEntry.value = "";
+  herResponse.value = "";
+
+}
+
+document.getElementById("prevMonth").addEventListener("click", () => {
+
+  if (currentMonth > 0) {
+    currentMonth--;
+  } else {
+    currentMonth = 11;
+  }
+
+  selectedDay = 1;
+  window.selectedMonth = currentMonth;
+
+  renderCalendar();
+  renderJournal();
+
+});
+
+document.getElementById("nextMonth").addEventListener("click", () => {
+
+  if (currentMonth < 11) {
+    currentMonth++;
+  } else {
+    currentMonth = 0;
+  }
+
+  selectedDay = 1;
+  window.selectedMonth = currentMonth;
+
+  renderCalendar();
+  renderJournal();
+
+});
+
+renderCalendar();
+renderJournal();
+
+</script>
+
+</body>
+</html>
