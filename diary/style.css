@@ -1,0 +1,564 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #090b12;
+  --surface: #101521;
+  --surface-light: #151d2b;
+  --surface-hover: #1b2636;
+  --border: rgba(255, 255, 255, 0.07);
+  --text: #edf0f5;
+  --muted: #8791a2;
+  --gold: #ffd54f;
+  --gold-soft: rgba(255, 213, 79, 0.12);
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Main application layout */
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.sidebar {
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: #0d111b;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 48px;
+}
+
+.brand span {
+  color: var(--gold);
+}
+
+.sidebar-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  margin: 0 0 14px 10px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border-radius: 11px;
+  color: var(--muted);
+  transition: 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 10px 0;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Main content */
+
+.main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 34px 38px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.page-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 500;
+}
+
+.page-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.year-label {
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Dashboard columns */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.panel-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.panel-caption {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Calendar */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.month-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.weekday {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.calendar-day {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-light);
+  color: var(--text);
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.calendar-day:hover {
+  background: var(--surface-hover);
+  border-color: var(--gold);
+}
+
+.calendar-day.selected {
+  color: var(--gold);
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.calendar-day.has-entry::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.calendar-day.reserved {
+  color: var(--gold);
+  background: rgba(255, 213, 79, 0.08);
+  border-color: rgba(255, 213, 79, 0.3);
+}
+
+.calendar-day.empty {
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Journal panel */
+
+.journal-date {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.journal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.journal-description {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+.journal-editor {
+  width: 100%;
+  min-height: 260px;
+  resize: vertical;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  background: #0c111b;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.8;
+  transition: border-color 0.2s ease;
+}
+
+.journal-editor:focus {
+  border-color: rgba(255, 213, 79, 0.55);
+}
+
+.journal-editor::placeholder {
+  color: #606b7d;
+}
+
+.response-section {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.response-heading {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.response-note {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.response-editor {
+  min-height: 130px;
+}
+
+/* Buttons and save status */
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.primary-button {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 19px;
+  background: var(--gold);
+  color: #17140a;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.primary-button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: var(--surface-light);
+  color: var(--text);
+}
+
+.save-status {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Special February 8 page */
+
+.birthday-page {
+  border-color: rgba(255, 213, 79, 0.3);
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(255, 213, 79, 0.08),
+      transparent 45%
+    ),
+    var(--surface);
+}
+
+.birthday-page .journal-editor {
+  min-height: 420px;
+}
+
+/* Utility */
+
+.hidden {
+  display: none !important;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1050px) {
+  .app {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .main-content {
+    padding: 28px 22px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .app {
+    display: block;
+  }
+
+  .sidebar {
+    min-height: auto;
+    padding: 16px 18px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    margin-bottom: 12px;
+    font-size: 22px;
+  }
+
+  .sidebar-label,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .main-content {
+    padding: 24px 14px;
+  }
+
+  .topbar {
+    margin-bottom: 22px;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day {
+    min-height: 42px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .journal-editor {
+    min-height: 220px;
+  }
+
+  .birthday-page .journal-editor {
+    min-height: 320px;
+  }
+}
+/* LOGIN SCREEN */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #090b12;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 42px 32px;
+  background: #101521;
+  border: 1px solid rgba(255, 213, 79, 0.15);
+  border-radius: 18px;
+}
+
+.login-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  color: #f5f5f5;
+}
+
+.login-brand span {
+  color: #ffd54f;
+}
+
+.login-year {
+  margin-top: 28px;
+  color: #ffd54f;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.login-card h1 {
+  margin: 14px 0;
+  color: #f5f5f5;
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.login-description,
+.login-footer {
+  color: #9299a8;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.login-card form {
+  margin-top: 32px;
+}
+
+.login-card label {
+  display: block;
+  margin-bottom: 10px;
+  color: #c5cad4;
+  font-size: 12px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 14px;
+  color: #f5f5f5;
+  background: #090b12;
+  border: 1px solid #30394a;
+  border-radius: 8px;
+  outline: none;
+}
+
+.login-card input:focus {
+  border-color: #ffd54f;
+}
+
+.primary-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px;
+  color: #090b12;
+  background: #ffd54f;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-error {
+  min-height: 18px;
+  margin-top: 12px;
+  color: #ff8585;
+  font-size: 12px;
+}
+
+.login-footer {
+  margin-top: 30px;
+  text-align: center;
+}
+[hidden] {
+  display: none !important;
+}
+

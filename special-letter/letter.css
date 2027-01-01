@@ -10,3 +10,34 @@
 #letterCloseBtn:hover{opacity:1;background:rgba(255,255,255,.1)}
 @media(max-height:560px){#letterVideo{width:min(78vw,82vh);height:min(78vw,82vh)}}
 @media(prefers-reduced-motion:reduce){.specialLetterBtn,#specialLetterExperience,#letterFinalNote{transition-duration:.01ms}}
+#enterDiaryBtn {
+  position: absolute;
+  left: 50%;
+  bottom: max(85px, calc(env(safe-area-inset-bottom) + 85px));
+  transform: translate(-50%, 12px);
+
+  padding: 13px 25px;
+  border: 1px solid rgba(255, 213, 79, .5);
+  border-radius: 999px;
+
+  background: rgba(255, 213, 79, .12);
+  color: #ffe082;
+
+  font: 600 14px 'Poppins', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+#specialLetterExperience.is-finished #enterDiaryBtn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+#enterDiaryBtn:hover {
+  background: rgba(255, 213, 79, .2);
+}
